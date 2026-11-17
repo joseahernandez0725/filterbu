@@ -26,7 +26,7 @@ These differ from, or add to, the documentation and `design.md`. The check confi
 
 ## Steps
 
-1. In `skeleton/private-capture`, copy `firebase-config.example.json` to `firebase-config.local.json` and fill the web app's
+1. In `apps/contentbu/private-capture`, copy `firebase-config.example.json` to `firebase-config.local.json` and fill the web app's
    values (Firebase console, project `contentbu-73210`, Project settings, your web app). Leave `appCheck.provider` as `"debug"`. The
    file is git-ignored. Do not paste it anywhere.
 2. In the Firebase console: **Security > App Check > Apps**, make sure the web app is listed (any provider; the debug token is what

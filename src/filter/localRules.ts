@@ -46,7 +46,7 @@ export const PERSONAL_RULES: readonly Rule[] = [
 ];
 
 /**
- * Generic business terms. Strong business evidence needs two different ones. The skeleton names no industry: an industry's own
+ * Generic business terms. Strong business evidence needs two different ones. The app code names no industry: an industry's own
  * vocabulary (from the business profile's topics) is passed in as `extraTerms`.
  */
 export const BUSINESS_TERMS: readonly Rule[] = [
