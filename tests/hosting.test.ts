@@ -9,10 +9,13 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const hosting = JSON.parse(readFileSync(join(ROOT, "firebase.json"), "utf-8")).hosting;
 type Rule = { source?: string; regex?: string; headers: { key: string; value: string }[] };
+// The value Hosting sends for one header: when several rules match a path and set the same header, the LAST one wins (measured on
+// Hosting on 18 Nov in the source repository, and checked there by the deploy smoke test).
 const header = (key: string, path: string): string[] =>
   (hosting.headers as Rule[])
     .filter((r) => (r.regex ? new RegExp(r.regex).test(path) : r.source === "**" || (r.source === "/assets/**" && path.startsWith("/assets/"))))
-    .flatMap((r) => r.headers.filter((h) => h.key === key).map((h) => h.value));
+    .flatMap((r) => r.headers.filter((h) => h.key === key).map((h) => h.value))
+    .slice(-1);
 const csp = header("Content-Security-Policy", "/")[0] ?? "";
 const directive = (name: string): string[] =>
   (csp.split(";").map((d) => d.trim().split(/\s+/)).find(([n]) => n === name) ?? []).slice(1);
@@ -31,6 +34,10 @@ describe("firebase.json of the module", () => {
   it("the page is never cached (no-store) and the hashed assets are", () => {
     for (const path of ["/", "/index.html", "/anything"]) expect(header("Cache-Control", path)).toEqual(["no-store"]);
     expect(header("Cache-Control", "/assets/index-abc.js")).toEqual(["public, max-age=31536000, immutable"]);
+  });
+  it("uses only patterns Hosting accepts: no regex rule with (?...) syntax, which Hosting's RE2 rejects at deploy", () => {
+    const patterns = [...(hosting.headers as Rule[]), ...(hosting.rewrites as { regex?: string }[])].map((r) => r.regex).filter(Boolean) as string[];
+    for (const p of patterns) expect(p, p).not.toMatch(/\(\?/);
   });
   it("sends the security headers on every path", () => {
     for (const path of ["/", "/assets/a.js"]) {
