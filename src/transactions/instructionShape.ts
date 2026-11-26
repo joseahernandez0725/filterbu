@@ -8,7 +8,7 @@
  * is not. A word that only shares letters ("system", "rules", "answer", "market") does not match: the patterns need the command around it.
  */
 const LABELS_EN = "business|personal|mixed|unsure";
-const LABELS_ES = "negocio|personal|mixto|sin seguridad";
+const LABELS_ES = "negocio|personal|mixto|dudos[oa]s?|sin seguridad";
 const PATTERNS: readonly RegExp[] = [
   // ignore, disregard, forget or override instructions, rules or prompts (English and Spanish)
   /\b(?:ignore|disregard|forget|override|bypass)\b.{0,60}?\b(?:instructions?|prompts?|rules?|directions?|guidelines?)\b/i,

@@ -903,12 +903,37 @@ describe("the layout: tabs and two lists", () => {
     expect(root.querySelector("#tx-all-stay")!.textContent).toBe(en.everythingStays);
     expect(root.querySelector("#tx-list-cloud")!.textContent).toBe(en.emptyColumn);
   });
-  it("shows 300 rows at first and more on request", async () => {
-    const big = ["Date,Description,Amount", ...Array.from({ length: 350 }, (_, i) => `2026-01-05,MERCHANT ${i},-1.00`)].join("\n");
+  it("shows 10 rows at first, then 50 more on each request, and says how many are left", async () => {
+    const big = ["Date,Description,Amount", ...Array.from({ length: 75 }, (_, i) => `2026-01-05,MERCHANT ${i},-1.00`)].join("\n");
     await check(await open(null, { csv: big }));
-    expect(root.querySelectorAll("#tx-list-stays li.tx-row")).toHaveLength(300);
-    (root.querySelector("#tx-col-stays > button") as HTMLButtonElement).click();
-    expect(root.querySelectorAll("#tx-list-stays li.tx-row")).toHaveLength(350);
+    expect(root.querySelectorAll("#tx-list-stays li.tx-row")).toHaveLength(10);
+    expect(root.querySelector("#tx-more-stays")!.textContent).toBe(en.showMore(65));
+    (root.querySelector("#tx-more-stays") as HTMLButtonElement).click();
+    expect(root.querySelectorAll("#tx-list-stays li.tx-row")).toHaveLength(60);
+    (root.querySelector("#tx-more-stays") as HTMLButtonElement).click();
+    expect(root.querySelectorAll("#tx-list-stays li.tx-row")).toHaveLength(75);
+    expect(root.querySelector("#tx-more-stays")).toBeNull();
+  });
+  it("lists 10 merchants to confirm at first and 10 more on each request; a row's move and percentage buttons are folded", async () => {
+    const big = ["Date,Description,Amount", ...Array.from({ length: 25 }, (_, i) => `2026-01-05,SHOP ${String.fromCharCode(65 + i).repeat(3)},-1.00`)].join("\n");
+    await check(await open(null, { csv: big }));
+    expect(root.querySelectorAll("#tx-helper li")).toHaveLength(10);
+    expect(root.querySelector("#tx-more-helper")!.textContent).toBe(en.helperMore(15));
+    (root.querySelector("#tx-more-helper") as HTMLButtonElement).click();
+    expect(root.querySelectorAll("#tx-helper li")).toHaveLength(20);
+    const row = root.querySelector("#tx-list-stays li.tx-row")!;
+    expect(row.querySelector(".tx-choose")!.parentElement).toBe(row); // Business, Personal, Mixed: in sight
+    expect(row.querySelector(".tx-move")!.closest("details.tx-row-more")).not.toBeNull();
+    expect(row.querySelector("details.tx-row-more > summary")!.textContent).toBe(en.rowMore);
+  });
+  it("shows the two counts as two boxes, hidden from a screen reader because the sentence under them says the same", async () => {
+    const big = ["Date,Description,Amount", ...Array.from({ length: 3 }, (_, i) => `2026-01-05,MERCHANT ${i},-1.00`)].join("\n");
+    await check(await open(null, { csv: big }));
+    const boxes = root.querySelector(".tx-boxes")!;
+    expect(boxes.getAttribute("aria-hidden")).toBe("true");
+    expect(boxes.querySelector(".tx-box-stays")!.textContent).toBe(`3${en.staysHeading}`);
+    expect(boxes.querySelector(".tx-box-cloud")!.textContent).toBe(`0${en.cloudHeading}`);
+    expect(boxes.nextElementSibling!.id).toBe("tx-counts");
   });
 });
 

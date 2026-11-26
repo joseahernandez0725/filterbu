@@ -144,7 +144,9 @@ export interface TxStrings {
   mixedNoPercent: string;
   mixedLine: (merchant: string, percent: number, rows: number, sent: string) => string;
   mixedRuleLabel: (label: string, percent: number) => string;
-  showMore: string;
+  showMore: (left: number) => string;
+  helperMore: (left: number) => string;
+  rowMore: string;
   helperTitle: string;
   confirmSuggestions: string;
   suggestedByRule: (rule: string) => string;
@@ -154,6 +156,7 @@ export interface TxStrings {
   helperChoose: (label: string, merchant: string) => string;
   helperRows: (n: number) => string;
   rulesTitle: string;
+  rulesShow: (n: number) => string;
   rulesEmpty: string;
   ruleLine: (merchant: string, direction: string, label: string) => string;
   deleteRule: (merchant: string) => string;
@@ -343,7 +346,9 @@ export const en: TxStrings = {
   mixedNoPercent: "No percentage yet. It stays on this device.",
   mixedLine: (m, p, n, sent) => `${m}: ${p}% for the business, ${n} ${n === 1 ? "row" : "rows"}, ${sent} counts.`,
   mixedRuleLabel: (label, p) => `${label} ${p}%`,
-  showMore: "Show more rows",
+  showMore: (left) => `Show more rows (${left} more)`,
+  helperMore: (left) => `Show more merchants (${left} more)`,
+  rowMore: "More for this row",
   helperTitle: "To confirm",
   confirmSuggestions: "Confirm suggestions",
   suggestedByRule: (rule) => `Suggested by the rule: ${rule}. It stays here until you confirm it.`,
@@ -353,6 +358,7 @@ export const en: TxStrings = {
   helperChoose: (label, m) => `${label}: ${m}`,
   helperRows: (n) => `${n} ${n === 1 ? "row" : "rows"}`,
   rulesTitle: "Your rules",
+  rulesShow: (n) => `Show your ${n} rules`,
   rulesEmpty: "You have no saved rules yet.",
   ruleLine: (m, d, l) => `${m} (${d}): ${l}`,
   deleteRule: (m) => `Delete the rule for ${m}`,

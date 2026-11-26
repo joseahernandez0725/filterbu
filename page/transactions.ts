@@ -26,7 +26,10 @@ import { es } from "./strings.tx.es";
 
 export const LANG_KEY = "pc.lang";
 export const TABLES: Record<"en" | "es", TxStrings> = { en, es };
-const PAGE = 300;
+// Rows shown per column before the button for more rows: a short list keeps the summary and Send near the top on a phone.
+const PAGE = 10;
+const MORE = 50;
+const HELPER_FIRST = 10;
 
 export interface TransactionsDeps {
   storage: StoragePort;
@@ -100,6 +103,8 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
   let downloadPercent: number | null = null;
   let status = "";
   let tab: Column = "stays";
+  // Merchants shown in the review list before the button for more: the largest come first.
+  let helperLimit = HELPER_FIRST;
   /** The percentage dialog: for one merchant (all its rows, saved as a rule) or for one row only (no rule saved). */
   let percentFor: { merchantKey: string; rowKey?: string; scope: "merchant" | "row"; invalid: boolean } | null = null;
   /** The cloud summary: only ever in memory. */
@@ -116,7 +121,7 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
   const directionText = (key: string) => (merchantDirection(key) === "in" ? t().directionIn : t().directionOut);
 
   function resetResults(): void {
-    txn = null; rows = null; stats = null; cancelled = false; checking = null; status = ""; tab = "stays"; limit.stays = PAGE; limit.cloud = PAGE; percentFor = null; dropSummary(); dropSend();
+    txn = null; rows = null; stats = null; cancelled = false; checking = null; status = ""; tab = "stays"; limit.stays = PAGE; limit.cloud = PAGE; helperLimit = HELPER_FIRST; percentFor = null; dropSummary(); dropSend();
   }
 
   function header(): HTMLElement {
@@ -596,7 +601,8 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
       b.addEventListener("click", () => decideRow(row, label));
       choose.append(b, " ");
     }
-    li.append(choose, actions);
+    // The three choices stay in sight; moving one row or setting a percentage is folded, so a row is short on a phone.
+    li.append(choose, el("details", { class: "tx-row-more" }, el("summary", {}, s.rowMore), actions));
     return li;
   }
 
@@ -672,6 +678,11 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
     root.append(
       el("h2", {}, s.columnsTitle),
       el("p", { class: "tx-mode", id: "tx-mode" }, `${modeLine()}. `, el("strong", {}, s.answeredOnDevice)),
+      // The two numbers the owner looks for first, as two boxes. The sentence under them says the same for a screen reader.
+      el("div", { class: "tx-boxes", aria: { hidden: "true" } },
+        el("div", { class: "tx-box tx-box-stays" }, el("span", { class: "tx-box-number" }, String(c.stays)), el("span", {}, s.staysHeading)),
+        el("div", { class: "tx-box tx-box-cloud" }, el("span", { class: "tx-box-number" }, String(c.cloud)), el("span", {}, s.cloudHeading)),
+      ),
       el("p", { class: "tx-counts", id: "tx-counts" }, s.countsLine(c.stays, c.cloud, c.toConfirm)),
       el("p", { class: "tx-note" }, s.labelsLine(c.byLabel.business, c.byLabel.personal, c.byLabel.mixed, c.byLabel.unsure)),
     );
@@ -686,7 +697,7 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
     for (const r of rows) if (r.suggested && !unsureReason.has(r.merchantKey)) unsureReason.set(r.merchantKey, r.reason);
     if (unsure.length > 0) {
       const list = el("ul", { class: "tx-helper-list" });
-      for (const m of unsure.slice(0, 50)) {
+      for (const m of unsure.slice(0, helperLimit)) {
         const name = merchantName(m.merchantKey);
         const li = el("li", { class: m.suggested ? "tx-suggested" : "" }, el("strong", {}, m.sample), " ", el("span", { class: "tx-note" }, `(${directionText(m.merchantKey)}, ${s.helperRows(m.count)})`));
         if (m.suggested) li.append(el("div", { class: "tx-note tx-suggestion" }, suggestionText(unsureReason.get(m.merchantKey) ?? "model")));
@@ -725,6 +736,9 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
         section.append(el("p", { class: "tx-note", id: "tx-confirm-hint" }, s.confirmSuggestionsHint), el("p", {}, confirmAll));
       }
       section.append(list);
+      if (unsure.length > helperLimit) {
+        section.append(el("button", { type: "button", class: "secondary", id: "tx-more-helper", onclick: () => { helperLimit += HELPER_FIRST; render(); } }, s.helperMore(unsure.length - helperLimit)));
+      }
       root.append(section);
     }
 
@@ -746,7 +760,7 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
       const section = el("section", { class: `tx-column${tab === col ? " tx-active" : ""}`, id: `tx-col-${col}` }, el("h3", { id: headingId }, col === "stays" ? s.staysHeading : s.cloudHeading), list);
       if (inColumn.length === 0) list.append(el("li", { class: "tx-empty-item" }, s.emptyColumn));
       if (inColumn.length > limit[col]) {
-        section.append(el("button", { type: "button", class: "secondary", onclick: () => { limit[col] += PAGE; render(); } }, s.showMore));
+        section.append(el("button", { type: "button", class: "secondary", id: `tx-more-${col}`, onclick: () => { limit[col] += MORE; render(); } }, s.showMore(inColumn.length - limit[col])));
       }
       if (col === "cloud") section.append(renderSend(buildOutbound(rows).length));
       columns.append(section);
@@ -785,7 +799,9 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
         });
         ul.append(el("li", {}, s.ruleLine(name, directionText(key), rules[key].percent !== undefined ? s.mixedRuleLabel(s.labels.mixed, rules[key].percent!) : s.labels[rules[key].label]), " ", del));
       }
-      rulesBox.append(ul);
+      // A long list of rules is folded: it is there to check or delete one, not to read every time.
+      if (ruleKeys.length > 5) rulesBox.append(el("details", { id: "tx-rules-list" }, el("summary", {}, s.rulesShow(ruleKeys.length)), ul));
+      else rulesBox.append(ul);
     }
     rulesBox.append(el("p", {}, el("button", { type: "button", class: "secondary", id: "tx-delete-all", onclick: () => {
       clearRules(deps.storage);
