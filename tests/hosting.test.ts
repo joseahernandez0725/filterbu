@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The module's own Hosting configuration (for a copy of this folder on a site of its own): the security headers, and a drift check
+// The Hosting configuration of the FilterBu site: the security headers, the /api/** rewrite to the backend, and a drift check
 // that every Google endpoint the installed Firebase SDK calls for the features this module uses is allowed by the CSP.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,9 +18,14 @@ const directive = (name: string): string[] =>
   (csp.split(";").map((d) => d.trim().split(/\s+/)).find(([n]) => n === name) ?? []).slice(1);
 
 describe("firebase.json of the module", () => {
-  it("serves dist with a single-page fallback and never serves a configuration file or a source map", () => {
+  it("serves dist on its own site with a single-page fallback and never serves a configuration file or a source map", () => {
+    expect(hosting.site).toBe("filterbu");
     expect(hosting.public).toBe("dist");
-    expect(hosting.rewrites).toEqual([{ source: "**", destination: "/index.html" }]);
+    expect(hosting.rewrites).toEqual([
+      // Send reaches the backend on the page's own origin, so the backend needs no CORS entry for this site.
+      { source: "/api/**", run: { serviceId: "contentbu-api", region: "us-west1" } },
+      { source: "**", destination: "/index.html" },
+    ]);
     expect(hosting.ignore).toEqual(expect.arrayContaining(["**/firebase-config*.json", "**/*.map", "**/.*"]));
   });
   it("the page is never cached (no-store) and the hashed assets are", () => {
@@ -41,7 +46,8 @@ describe("firebase.json of the module", () => {
     expect(directive("script-src")).not.toContain("'unsafe-inline'");
     for (const d of ["object-src", "base-uri", "form-action", "frame-ancestors", "worker-src"]) expect(directive(d)).toEqual(["'none'"]);
     expect(directive("frame-src")).toEqual(["https://www.google.com/recaptcha/", "https://recaptcha.google.com/recaptcha/"]);
-    expect(directive("connect-src")).toContain("https://contentbu.web.app"); // the ContentBu backend (Hosting forwards /api/**)
+    expect(directive("connect-src")).toContain("'self'"); // the backend, through this site's /api/** rewrite
+    expect(directive("connect-src").filter((s) => s.endsWith(".web.app"))).toEqual([]); // no other site
     expect(directive("connect-src").every((s) => s === "'self'" || s.startsWith("https://"))).toBe(true);
   });
   it("every Google API host the installed SDK uses for AI, App Check, Remote Config and Installations is in connect-src", () => {
