@@ -1,0 +1,4 @@
+# Keep data and docs with LF line endings on every OS, so a fresh Windows clone reads the eval set exactly as it was written.
+*.csv text eol=lf
+*.json text eol=lf
+*.md text eol=lf

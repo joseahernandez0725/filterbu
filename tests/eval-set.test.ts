@@ -156,14 +156,14 @@ describe("Evaluation_Set (task 7.1)", () => {
   });
 
   it("says at the top of eval/README.md that every value is invented, with no real brand and no real account pattern", () => {
-    const top = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "eval", "README.md"), "utf8").split("\n").slice(0, 10).join(" ").replace(/\s+/g, " ");
+    const top = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "eval", "README.md"), "utf8").split(/\r?\n/).slice(0, 10).join(" ").replace(/\s+/g, " ");
     expect(top).toMatch(/Every value in this folder is invented/);
     expect(top).toMatch(/No real brand of a third party is used as a merchant/);
     expect(top).toMatch(/no real account pattern is used/);
   });
 
   it("is plain data: the CSV has the three-column header and signed two-decimal amounts", () => {
-    expect(set.csvText.split("\n")[0]).toBe("Date,Description,Amount");
+    expect(set.csvText.split(/\r?\n/)[0]).toBe("Date,Description,Amount");
     for (const r of dataRows) expect(r[2]).toMatch(/^-?\d+\.\d\d$/);
   });
 });
