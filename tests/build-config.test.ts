@@ -98,7 +98,7 @@ describe("the production build of both pages (the capture page and the transacti
     expect(files).toEqual(expect.arrayContaining(["index.html", "transactions.html"]));
     expect(files.filter((f) => f.endsWith(".map"))).toEqual([]);
     const html = readFileSync(join(dir, "transactions.html"), "utf-8");
-    expect(html).toContain("<title>Your bank statement</title>");
+    expect(html).toContain("<title>FilterBu · Your bank statement</title>");
     expect(html).toMatch(/src="\/private-capture\/assets\/[^"]+\.js"/); // served under the capture page's folder, like its assets
     const text = allText(dir);
     for (const v of [PUBLIC.apiKey, PUBLIC.projectId, PUBLIC.siteKey]) expect(text.includes(v), "a public value is missing").toBe(true);

@@ -1,8 +1,8 @@
 {
-  "name": "private-capture",
+  "name": "filterbu",
   "private": true,
   "version": "0.1.0",
-  "description": "Private capture for ContentBu: filter personal text on the device, summarize, review, send.",
+  "description": "FilterBu: an on-device model sorts what is personal from what is business before anything leaves the owner's computer.",
   "license": "MPL-2.0",
   "type": "module",
   "main": "./src/index.ts",

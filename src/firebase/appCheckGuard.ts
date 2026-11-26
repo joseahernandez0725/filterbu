@@ -31,7 +31,7 @@ export interface TokenResult {
 }
 
 export const FIRST_TOKEN_TIMEOUT_MS = 15_000;
-export const NO_TOKEN_MESSAGE = "This page could not confirm it is the real ContentBu page, so nothing was sent to the cloud.";
+export const NO_TOKEN_MESSAGE = "This page could not confirm it is the real FilterBu page, so nothing was sent to the cloud.";
 
 /**
  * A cloud call waits for the first App Check token. No token (an error result, an empty token, a throw or a timeout) is a plain

@@ -100,7 +100,7 @@ export interface PageStrings {
 export type Strings = CoreStrings & PageStrings;
 
 export const en: Strings = {
-  title: "Private capture",
+  title: "FilterBu",
   tagline: "Personal things never leave your computer. Only what is about your business becomes content.",
   pasteLabel: "Paste what you researched",
   pastePlaceholder: "A text you read or asked an AI about",

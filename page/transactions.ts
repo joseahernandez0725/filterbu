@@ -133,6 +133,7 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
   function render(state: IntakeState = intake.state): void {
     root.replaceChildren();
     root.lang = fixed ? "en" : lang;
+    if (typeof document !== "undefined") document.title = `FilterBu · ${t().title}`;
     // "./" is the capture page next to this one: /private-capture/ when hosted, /page/ on the development server.
     root.append(header(), el("p", { class: "tx-note" }, el("a", { href: "./", id: "tx-to-capture" }, t().backToCapture)), el("h1", {}, t().title));
     if (status) root.append(el("p", { class: "tx-status", role: "status" }, status));

@@ -35,7 +35,7 @@ export function parseConfig(raw: unknown): ConfigResult {
     appId: str(f.appId),
   };
   if (!firebase.apiKey || !firebase.projectId || !firebase.appId) {
-    return { ok: false, reason: "Private capture has no Firebase setup in this copy, so the on-device model is not used." };
+    return { ok: false, reason: "This copy has no Firebase setup, so the on-device model is not used." };
   }
   const provider = str(r.appCheck?.provider) || "debug";
   if (provider !== "debug" && provider !== "recaptcha-enterprise") {
