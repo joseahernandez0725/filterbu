@@ -477,3 +477,12 @@ describe("Property B11: the cloud summary sees only the business column, and not
     );
   });
 });
+
+describe("the consent text of the business-column summary says what is really sent", async () => {
+  const { en } = await import("../page/strings.tx.en");
+  const { es } = await import("../page/strings.tx.es");
+  it("does not promise a category: the payload has none since 22 Nov (summaryPayload.ts)", () => {
+    expect(en.summaryConsentWhat).not.toMatch(/categor/i);
+    expect(es.summaryConsentWhat).not.toMatch(/categor/i);
+  });
+});

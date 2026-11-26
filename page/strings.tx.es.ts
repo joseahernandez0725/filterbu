@@ -144,7 +144,7 @@ export const es: TxStrings = {
   summaryTotals: (income, expenses, net) => `Totales de las filas usadas: ingresos ${income}, gastos ${expenses}, neto ${net}.`,
   summaryNotStored: "Este texto no se guarda ni se envía a ningún lado. Si cambias una fila, desaparece.",
   summaryConsentTitle: "¿Resumir en la nube?",
-  summaryConsentWhat: "Solo se enviarían las filas que ahora están en \"Va a la nube\", tal como se ven en esta pantalla: la fecha, la descripción limpia, el monto que cuenta (en centavos) y la categoría. Nunca una fila de \"Se queda en este dispositivo\", nunca el texto original, nunca el nombre de una persona y nunca tus reglas, porcentajes ni la línea de tu negocio.",
+  summaryConsentWhat: "Solo se enviarían las filas que ahora están en \"Va a la nube\", tal como se ven en esta pantalla: la fecha, la descripción limpia y el monto que cuenta (en centavos). Nunca una fila de \"Se queda en este dispositivo\", nunca el texto original, nunca el nombre de una persona y nunca tus reglas, porcentajes ni la línea de tu negocio.",
   summaryConsentTo: "Va a Google Gemini.",
   summaryConsentTerms: "En el plan gratuito Google puede usarlo para mejorar sus productos, y personas de Google pueden leerlo.",
   summaryConsentRegion: "Las personas en el EEE, Suiza y el Reino Unido no están cubiertas por ese plan, así que el resumen en la nube queda apagado allí.",

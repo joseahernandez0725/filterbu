@@ -310,7 +310,7 @@ export const en: TxStrings = {
   summaryTotals: (income, expenses, net) => `Totals of the rows used: income ${income}, expenses ${expenses}, net ${net}.`,
   summaryNotStored: "This text is not saved and is not sent anywhere. Change a row and it goes away.",
   summaryConsentTitle: "Summarize in the cloud?",
-  summaryConsentWhat: "Only the rows now in \"Goes to the cloud\" would be sent, as they are listed on this screen: the date, the cleaned description, the amount that counts (in cents) and the category. Never a row from \"Stays on this device\", never the original text, never a person's name, and never your rules, percentages or business line.",
+  summaryConsentWhat: "Only the rows now in \"Goes to the cloud\" would be sent, as they are listed on this screen: the date, the cleaned description and the amount that counts (in cents). Never a row from \"Stays on this device\", never the original text, never a person's name, and never your rules, percentages or business line.",
   summaryConsentTo: "It goes to Google Gemini.",
   summaryConsentTerms: "On the free plan Google may use it to improve its products, and people at Google may read it.",
   summaryConsentRegion: "People in the EEA, Switzerland and the United Kingdom are not covered by that plan, so the cloud summary stays off there.",
