@@ -4,7 +4,7 @@ For the owner's own desktop Chrome, with the real on-device model. Automated tes
 browser can do. Use fictional texts. Write the result (pass, fail, what you saw) next to each line, with the date, the Chrome version
 and the operating system.
 
-Setup: `npm run dev` in `apps/contentbu/private-capture` (port 5191) with `firebase-config.local.json` on the debug provider, and
+Setup: `npm run dev` in the repository root (port 5191) with `firebase-config.local.json` on the debug provider, and
 open **http://localhost:5191/page/**. Or open the hosted page **https://contentbu.web.app/private-capture/**. Open the developer
 tools, **Network** panel, filter **Fetch/XHR**, and keep it open throughout.
 

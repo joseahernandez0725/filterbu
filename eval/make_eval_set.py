@@ -1,20 +1,20 @@
 """Writes the invented Evaluation_Set of business-data (task 7.1): eval/set.csv, set.labels.json, set.planted.json,
 and a readable review table for the owner. Every value is invented. Run from the repository root:
 
-    agentbu/backend/.venv/Scripts/python apps/contentbu/private-capture/eval/make_eval_set.py
+    python eval/make_eval_set.py
 
-(on Linux, `.venv/bin/python`). Deterministic (seeded): it rewrites set.csv, set.labels.json and set.planted.json
+Python 3 only, no packages. Deterministic (seeded): it rewrites set.csv, set.labels.json and set.planted.json
 byte for byte, so `git diff` on the eval folder must stay empty. It also writes the review table to the git-ignored
-`.local/business-data/`. See eval/README.md, "Regenerating the set".
+`.local/`. See eval/README.md, "Regenerating the set".
 """
 import csv
 import json
 import random
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
-OUT = ROOT / "apps" / "contentbu" / "private-capture" / "eval"
-REVIEW = ROOT / ".local" / "business-data" / "eval-labels-review.md"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "eval"
+REVIEW = ROOT / ".local" / "eval-labels-review.md"
 rng = random.Random(20261123)
 
 BUSINESS_LINE = "I run a small home repair business. I buy lumber, paint, tile, tools and supplies for jobs, and I bill clients by invoice."
@@ -215,6 +215,7 @@ for r in final:
     sign = "-" if r["cents"] < 0 else ""
     c = abs(r["cents"])
     lines.append(f"| {r['line']} | {r['date']} | {r['desc']} | {sign}{c // 100}.{c % 100:02d} | **{r['label']}** | {r['category']} | {r['group']} | {r['note']} |")
+REVIEW.parent.mkdir(parents=True, exist_ok=True)
 REVIEW.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 from collections import Counter

@@ -26,7 +26,7 @@ These differ from, or add to, the documentation and `design.md`. The check confi
 
 ## Steps
 
-1. In `apps/contentbu/private-capture`, copy `firebase-config.example.json` to `firebase-config.local.json` and fill the web app's
+1. In the repository root, copy `firebase-config.example.json` to `firebase-config.local.json` and fill the web app's
    values (Firebase console, project `contentbu-73210`, Project settings, your web app). Leave `appCheck.provider` as `"debug"`. The
    file is git-ignored. Do not paste it anywhere.
 2. In the Firebase console: **Security > App Check > Apps**, make sure the web app is listed (any provider; the debug token is what
@@ -72,7 +72,7 @@ said (`verdict`, `confidence`) and what the router would use (`effective`). The 
 
 Port 5191 is yours and is not used. Port 5192 is a different address for Chrome, so it needs its own App Check debug token (step 4).
 
-1. In a terminal, in `apps/contentbu/private-capture`, run:
+1. In a terminal, in the repository root, run:
 
    ```
    npx vite --port 5192 --strictPort
@@ -237,10 +237,8 @@ and no token.
 
 ## Steps (desktop Chrome, port 5192)
 
-Ports 8001, 5174, 5175 and 5191 are yours and are not used.
-
-1. In a terminal, in `apps/contentbu/private-capture`, run `npx vite --port 5192 --strictPort`. It prints `Local: http://localhost:5192/`. If it says the
-   port is in use, stop whatever uses 5192 or tell me. `firebase-config.local.json` must be there (the page reads it and never prints it).
+1. In a terminal, in the repository root, run `npx vite --port 5192 --strictPort`. It prints `Local: http://localhost:5192/`. If it says the
+   port is in use, stop whatever uses 5192 or pick another port. `firebase-config.local.json` must be there (the page reads it and never prints it).
 2. Open **desktop Chrome** (not a private window) and go to `http://localhost:5192/check/eval.html`. Open **F12 > Network**, tick **Preserve log**.
 3. Read the line "On-device model state". It must be `available`. If it says `downloadable`, go to `http://localhost:5192/check/`, click Start, then
    section A, **Download the on-device model**, wait, and reload `eval.html`. (No App Check debug token is needed for `eval.html`: it never uses App Check.)

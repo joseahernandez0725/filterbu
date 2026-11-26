@@ -6,8 +6,8 @@ differs. The automated tests (`npm test`) and the fake-model evaluation (`npm ru
 
 ## Set up
 
-1. In `apps/contentbu/private-capture`: `npx vite --port 5192 --strictPort` (any free port except 5191, 5174, 5175 and 8001, which belong
-   to other things). Open `http://localhost:5192/page/transactions.html` in **desktop Chrome**, with the **Network** panel open and
+1. In the repository root: `npx vite --port 5192 --strictPort` (any free port works). Open
+   `http://localhost:5192/page/transactions.html` in **desktop Chrome**, with the **Network** panel open and
    "Preserve log" on.
 2. For the real model, `firebase-config.local.json` must exist (see the README, "Run it"). Without it the page still works with simple rules.
 3. Optional, only for the send checks (9 and 10): a backend on a free port (the work used 8101) with an `extension` token for a **fictional**
