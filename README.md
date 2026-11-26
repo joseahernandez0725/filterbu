@@ -72,7 +72,11 @@ The CSV is read on the computer and goes through four layers:
 Then, two optional steps, each with its own consent: **Summarize my business column** (Gemini in the cloud reads only the rows in "Goes to
 the cloud") and **Send to my business** (the same rows go to the owner's business account on the server).
 
-[SCREENSHOTS: notes in English and Spanish · the two columns · the line "Checked by the model on this computer"]
+| A personal note, dropped on the computer | The bank statement on a phone | The two columns, after "Confirm suggestions" |
+|---|---|---|
+| ![A personal note kept on the computer and dropped; nothing was sent](docs/img/notes-personal-dropped.jpg) | ![Two boxes: 338 rows stay on this device, 76 go to the cloud](docs/img/transactions-phone.jpg) | ![Stays on this device and Goes to the cloud, side by side](docs/img/transactions-columns.jpg) |
+
+*Screenshots of the hosted site in basic mode (a browser without Gemini Nano), with the invented example year.*
 
 ---
 
