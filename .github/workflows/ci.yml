@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # Every model in the tests is a fake: no secret, no network, no Firebase project.
+      - run: npm test
+      - run: npm run eval
+      - run: npm run build:standalone
+      - name: The eval set is byte-identical when regenerated
+        run: |
+          python3 eval/make_eval_set.py
+          git diff --exit-code -- eval/
