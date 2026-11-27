@@ -122,5 +122,9 @@ describe("the link back to the capture page, and the language a link asks for", 
     expect(links.map((a) => a.textContent)).toEqual([captureEn.transactionsLink, captureEn.transactionsLinkEs]);
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["./transactions.html?lang=en", "./transactions.html?lang=es"]);
     expect(links.map((a) => a.lang)).toEqual(["en", "es"]);
+    // At the top, right under the title, with one line that says what it does.
+    const entry = h.root.querySelector("#to-transactions")!;
+    expect(entry.previousElementSibling!.tagName).toBe("HEADER");
+    expect(entry.textContent).toContain(captureEn.transactionsHint);
   });
 });

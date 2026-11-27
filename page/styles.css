@@ -107,3 +107,9 @@ input[type="file"] { padding: 0.5rem; }
 }
 .tx-row-more { margin: 0.25rem 0 0; }
 .tx-row-more summary { color: var(--muted); font-size: 0.9rem; min-height: 44px; display: flex; align-items: center; }
+/* The bank-statement entry at the top of the notes page */
+.try-bank { background: var(--surface); border-left: 4px solid var(--amber); border-radius: 0.75rem; padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.try-bank a { display: inline-flex; align-items: center; min-height: 44px; }
+.try-bank-link { padding: 0.5rem 1rem; border-radius: 0.5rem; background: var(--amber); color: #14101f; font-weight: 700; text-decoration: none; }
+.try-bank-es { margin-left: 0.5rem; color: var(--text); }
+.try-bank p { margin: 0.5rem 0 0; }

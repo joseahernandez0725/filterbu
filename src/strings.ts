@@ -96,12 +96,14 @@ export interface PageStrings {
   /** A link to the transactions page next to this one, in both languages (this page has English text only; the other page has both). */
   transactionsLink: string;
   transactionsLinkEs: string;
+  /** One line under the bank-statement entry on the notes page. */
+  transactionsHint: string;
 }
 export type Strings = CoreStrings & PageStrings;
 
 export const en: Strings = {
   title: "FilterBu",
-  tagline: "Personal things never leave your computer. Only what is about your business becomes content.",
+  tagline: "Personal things never leave your computer. Only what is about your business can leave it, and only when you say so.",
   pasteLabel: "Paste what you researched",
   pastePlaceholder: "A text you read or asked an AI about",
   linkLabel: "Link it came from (optional)",
@@ -180,7 +182,7 @@ export const en: Strings = {
     forbidden: "This token cannot be used here. Check it in Settings. Your note is still here.",
     "rate-limited": "Too many captures for now. Try again later. Your note is still here.",
     invalid: "The text is too long or the link is not valid. Your note is still here.",
-    "not-configured": "Add the ContentBu address and your token in Settings first. Your note is still here.",
+    "not-configured": "Add the server address and your token in Settings first. Your note is still here.",
     unexpected: "Could not reach ContentBu. Nothing was lost. Try again.",
     unreachable: "Could not reach ContentBu. Nothing was lost. Try again.",
     "empty-note": "The note is empty. Write something or start over.",
@@ -191,7 +193,7 @@ export const en: Strings = {
   cloudSwitch: "Allow cloud summary",
   cloudSwitchHelp: "Off by default. When on, a text this computer cannot summarize goes to Google Gemini. Only the business text, after the check.",
   cloudUnavailable: "The cloud summary is not available where you are, or right now.",
-  backendLabel: "ContentBu address",
+  backendLabel: "Server address",
   tokenLabel: "Token",
   tokenNote: "Saved in this browser only. It is never shown again.",
   tokenSaved: "A token is saved in this browser.",
@@ -200,6 +202,7 @@ export const en: Strings = {
   settingsSaved: "Saved.",
   settingsCleared: "Cleared.",
   backendInvalid: "The address must start with http:// or https://.",
-  transactionsLink: "Try it on a bank statement: the transactions page",
-  transactionsLinkEs: "Pruébalo con un estado de cuenta: la página de transacciones",
+  transactionsLink: "Try it on a bank statement",
+  transactionsLinkEs: "Pruébalo con un estado de cuenta",
+  transactionsHint: "One click loads an invented year of a small business, and this computer sorts it into what stays and what can go.",
 };

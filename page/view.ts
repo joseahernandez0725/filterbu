@@ -71,6 +71,11 @@ export function mountApp(root: HTMLElement, deps: ViewDeps): { text: HTMLTextAre
   const settings = deps.storage ? buildSettings(deps.storage) : null;
   root.replaceChildren(
     h("header", {}, h("h1", {}, t.title), h("p", { class: "tagline" }, t.tagline)),
+    // The bank-statement screen sits next to this page ("./transactions.html"); its entry is at the top so nobody has to look for it.
+    h("nav", { class: "try-bank", id: "to-transactions", "aria-label": t.transactionsLink },
+      h("a", { class: "try-bank-link", href: "./transactions.html?lang=en", lang: "en" }, t.transactionsLink), " ",
+      h("a", { class: "try-bank-es", href: "./transactions.html?lang=es", lang: "es" }, t.transactionsLinkEs),
+      h("p", { class: "muted" }, t.transactionsHint)),
     h("section", { "aria-label": "Status" }, status, download),
     form,
     result,
@@ -78,10 +83,6 @@ export function mountApp(root: HTMLElement, deps: ViewDeps): { text: HTMLTextAre
     ...(settings ? [settings.node] : []),
     h("footer", {},
       h("p", { class: "muted" }, t.about),
-      // The transactions page sits next to this one ("./transactions.html": /private-capture/ when hosted, /page/ in development).
-      h("p", { class: "muted", id: "to-transactions" },
-        h("a", { href: "./transactions.html?lang=en", lang: "en" }, t.transactionsLink), " · ",
-        h("a", { href: "./transactions.html?lang=es", lang: "es" }, t.transactionsLinkEs)),
     ),
   );
 
