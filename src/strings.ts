@@ -137,7 +137,7 @@ export const en: Strings = {
   copied: "Copied.",
   copyFailed: "Could not copy. Select the note and copy it by hand.",
   ledgerTitle: "This session",
-  ledgerEmpty: "Nothing yet this session",
+  ledgerEmpty: "Nothing checked yet.",
   ledgerDiscarded: "Discarded on this computer",
   ledgerSummarizedDevice: "Summarized on this computer",
   ledgerSummarizedCloud: "Summarized in the cloud",

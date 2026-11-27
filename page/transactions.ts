@@ -301,7 +301,7 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
       kindSelect, amountBox,
       select("tx-format", s.dateFormat, DATE_FORMATS.map((f) => ({ value: f, text: f })), m?.dateFormat ?? "MM/DD/YYYY", (v) => setWorking((x) => ({ ...x, dateFormat: v as DateFormat }))),
       delimiterSelect,
-      el("p", {}, el("button", { type: "button", id: "tx-back", onclick: () => { intake.reset(); resetResults(); render(); } }, s.back), " ", cont),
+      el("p", {}, el("button", { type: "button", class: "secondary", id: "tx-back", onclick: () => { intake.reset(); resetResults(); render(); } }, s.back), " ", cont),
     );
   }
 
