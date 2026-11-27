@@ -573,7 +573,9 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
       el("div", { class: "tx-row-top" }, el("span", { class: "tx-date" }, row.date), " ", el("span", { class: "tx-amount" }, formatMoney(row.cents))),
       el("div", { class: "tx-desc" }, row.cleaned),
       el("div", { class: "tx-meta" },
-        el("strong", {}, row.suggested ? s.toConfirmLabel : s.labels[row.label]), " · ", s.sources[row.source], " · ", reasonText(row.reason),
+        // "your rule · Your rule for this merchant." would say it twice: a saved rule's row names its source only.
+        el("strong", {}, row.suggested ? s.toConfirmLabel : s.labels[row.label]), " · ", s.sources[row.source],
+        row.source === "merchant-rule" && row.reason === "owner-rule" ? "" : ` · ${reasonText(row.reason)}`,
         row.removed.total > 0 ? ` · ${s.removedCount(row.removed.total)}` : ""),
     );
     if (row.label === "mixed") {
