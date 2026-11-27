@@ -6,6 +6,10 @@
 **An AI model on the owner's own computer decides what is personal and what is about the business. The personal part is dropped right
 there. Only what the owner approves can leave.**
 
+![The example bank statement sorted on the computer: 414 rows stay on this device and 0 go to the cloud; after Confirm suggestions, 338 stay and 76 go. The home loan stays; the workshop rent goes](docs/img/transactions-sorting.gif)
+
+*The hosted site in basic mode (no Gemini Nano), with the invented example year. No request is made while it sorts.*
+
 | | |
 |---|---|
 | **Try it** | **https://filterbu.web.app** (notes) and **https://filterbu.web.app/transactions.html** (bank statement). Any browser, nothing to install, no account |
@@ -72,9 +76,9 @@ The CSV is read on the computer and goes through four layers:
 Then, two optional steps, each with its own consent: **Summarize my business column** (Gemini in the cloud reads only the rows in "Goes to
 the cloud") and **Send to my business** (the same rows go to the owner's business account on the server).
 
-| A personal note, dropped on the computer | The bank statement on a phone | The two columns, after "Confirm suggestions" |
-|---|---|---|
-| ![A personal note kept on the computer and dropped; nothing was sent](docs/img/notes-personal-dropped.jpg) | ![Two boxes: 338 rows stay on this device, 76 go to the cloud](docs/img/transactions-phone.jpg) | ![Stays on this device and Goes to the cloud, side by side](docs/img/transactions-columns.jpg) |
+| A personal note, dropped on the computer | The bank statement on a phone |
+|---|---|
+| ![A personal note typed, checked, kept on the computer and dropped; nothing was sent, and the count of dropped texts goes to 1](docs/img/notes-personal-dropped.gif) | ![Two boxes: 338 rows stay on this device, 76 go to the cloud](docs/img/transactions-phone.jpg) |
 
 *Screenshots of the hosted site in basic mode (a browser without Gemini Nano), with the invented example year.*
 
