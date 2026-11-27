@@ -58,6 +58,8 @@ export interface TxStrings {
   /** Shown under `stateUnavailable`: the page still works, nothing is sent, and how to turn the model on in desktop Chrome. */
   stateUnavailableWorks: string;
   stateUnavailableHow: string;
+  /** The folded title over stateUnavailableHow. */
+  modelHowSummary: string;
   downloadButton: string;
   downloadProgress: (percent: number) => string;
   checkButton: string;
@@ -137,12 +139,16 @@ export interface TxStrings {
   percentSaved: (merchant: string, percent: number, rows: number) => string;
   setPercentButton: (merchant: string) => string;
   changePercentButton: (merchant: string) => string;
+  /** The short visible text of the mixed-bill buttons; the spoken label is setPercentButton / changePercentButton. */
+  setPercentShort: string;
+  changePercentShort: string;
+  /** A mixed bill's card line, under the bank's name. */
+  mixedShort: (percent: number, sent: string) => string;
   setPercentOneRow: (merchant: string) => string;
   mixedRowLine: (percent: number, share: string) => string;
   mixedTitle: string;
   mixedHelp: string;
   mixedNoPercent: string;
-  mixedLine: (merchant: string, percent: number, rows: number, sent: string) => string;
   mixedRuleLabel: (label: string, percent: number) => string;
   showMore: (left: number) => string;
   helperMore: (left: number) => string;
@@ -230,6 +236,7 @@ export const en: TxStrings = {
   stateUnavailable: "The model on this computer is not available here. Simple rules will check what they can, and you decide the rest.",
   stateUnavailableWorks: "This page still works. Simple rules on this computer check the obvious rows and you decide the rest. Nothing is sent anywhere while you check, and later nothing is sent unless you click Send to my business or Summarize and accept.",
   stateUnavailableHow: "To use the Gemini Nano model, open this page in desktop Chrome (Windows, macOS, Linux or a Chromebook Plus; not a phone or another browser). In Chrome, open chrome://settings/ai and turn on On-device AI, keep about 22 GB of free disk space, then restart Chrome and reload this page. chrome://on-device-internals shows the state of the model.",
+  modelHowSummary: "How to turn on the on-device model",
   downloadButton: "Download the model",
   downloadProgress: (p) => `Downloading the model: ${p}%`,
   checkButton: "Check what stays on this computer",
@@ -339,12 +346,14 @@ export const en: TxStrings = {
   percentSaved: (m, p, n) => `${m}: ${p}% for the business, ${n} ${n === 1 ? "row" : "rows"} updated.`,
   setPercentButton: (m) => `Set the business percentage of ${m}`,
   changePercentButton: (m) => `Change the business percentage of ${m}`,
+  setPercentShort: "Set the percentage",
+  changePercentShort: "Change the percentage",
+  mixedShort: (p, sent) => `${p}% for the business: ${sent} counts.`,
   setPercentOneRow: (m) => `Set the percentage of only this row of ${m}`,
   mixedRowLine: (p, share) => `${p}% for the business: ${share} counts and can be sent.`,
   mixedTitle: "Mixed bills",
   mixedHelp: "A mixed bill is partly business. Set the share once: it applies to every row of the merchant and to your next files.",
   mixedNoPercent: "No percentage yet. It stays on this device.",
-  mixedLine: (m, p, n, sent) => `${m}: ${p}% for the business, ${n} ${n === 1 ? "row" : "rows"}, ${sent} counts.`,
   mixedRuleLabel: (label, p) => `${label} ${p}%`,
   showMore: (left) => `Show more rows (${left} more)`,
   helperMore: (left) => `Show more merchants (${left} more)`,

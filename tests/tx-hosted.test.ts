@@ -40,6 +40,10 @@ describe("the first screen, for a judge with no bank file", () => {
     expect(how).toMatch(/desktop Chrome/);
     expect(how).toContain("chrome://settings/ai");
     expect(how).toMatch(/On-device AI/);
+    // Folded under one line, so the first screen stays short.
+    const fold = root.querySelector("#tx-model-how")!.closest("details")!;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")!.textContent).toBe(en.modelHowSummary);
     expect(root.querySelector("#tx-download")).toBeNull(); // nothing to download when the browser cannot run it
     expect(net.calls).toHaveLength(0);
   });

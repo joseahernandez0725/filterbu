@@ -383,6 +383,8 @@ export function mountApp(root: HTMLElement, deps: ViewDeps): { text: HTMLTextAre
     const editable = state.kind === "idle";
     text.readOnly = !editable;
     checkButton.disabled = !editable;
+    // While the owner reviews a note, the note and the original are below: the pasted text above would be the same text a third time.
+    form.hidden = state.kind === "review" || state.kind === "sending" || state.kind === "ready";
   }
 
   let lastKey = "";

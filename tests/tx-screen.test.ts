@@ -426,7 +426,13 @@ describe("mixed bills and the owner's percentage", () => {
     expect(cloud.textContent).toContain(en.mixedRowLine(60, "-72.00"));
     expect(cloud.textContent).toContain(en.mixedRowLine(60, "-20.00")); // 60% of 33.33 = 19.998 -> 20.00 (half away from zero)
     expect(JSON.parse(store.get(RULES_KEY)!)["verizon wireless payment|out"]).toMatchObject({ label: "mixed", percent: 60 });
-    expect(root.querySelector("#tx-mixed")!.textContent).toContain(en.mixedLine("verizon wireless payment", 60, 2, "-92.00"));
+    // A card like the others: the bank's name, where it stands, and a short button whose spoken label names the merchant.
+    const card = root.querySelector("#tx-mixed li")!;
+    expect(card.querySelector("strong")!.textContent).toBe("VERIZON WIRELESS PAYMENT");
+    expect(card.textContent).toContain(en.mixedShort(60, "-92.00"));
+    const change = card.querySelector(".tx-set-percent-merchant")!;
+    expect(change.textContent).toBe(en.changePercentShort);
+    expect(change.getAttribute("aria-label")).toBe(en.changePercentButton("verizon wireless payment"));
     expect(root.querySelector("#tx-rules")!.textContent).toContain(en.mixedRuleLabel(en.labels.mixed, 60));
     expect(net.calls).toEqual([]);
   });
@@ -510,7 +516,8 @@ describe("mixed bills and the owner's percentage", () => {
     expect(root.querySelector("#tx-percent-error")!.textContent).toBe(es.percentInvalid);
     typeAndSave("60");
     expect(root.querySelector("#tx-list-cloud")!.textContent).toContain(es.mixedRowLine(60, "-72.00"));
-    expect(root.querySelector("#tx-mixed")!.textContent).toContain(es.mixedLine("verizon wireless payment", 60, 2, "-92.00"));
+    expect(root.querySelector("#tx-mixed")!.textContent).toContain(es.mixedShort(60, "-92.00"));
+    expect(root.querySelector("#tx-mixed .tx-set-percent-merchant")!.textContent).toBe(es.changePercentShort);
   });
 });
 
@@ -902,6 +909,18 @@ describe("the layout: tabs and two lists", () => {
     await check(await open(null, { csv: "Date,Description,Amount\n2026-01-05,MYSTERY,-5.00" }));
     expect(root.querySelector("#tx-all-stay")!.textContent).toBe(en.everythingStays);
     expect(root.querySelector("#tx-list-cloud")!.textContent).toBe(en.emptyColumn);
+  });
+  it("on screen the boxes say the counts once: the sentences that repeat them are for a screen reader only", async () => {
+    await check(await open(null, { csv: "Date,Description,Amount\n2026-01-05,MYSTERY,-5.00" }));
+    for (const sel of ["#tx-counts", "#tx-all-stay"]) expect(root.querySelector(sel)!.classList.contains("sr-only"), sel).toBe(true);
+    const labels = [...root.querySelectorAll("p")].find((p) => p.textContent!.startsWith("Business "))!;
+    expect(labels.classList.contains("sr-only")).toBe(true);
+    expect(root.querySelector("#tx-mode .tx-answered")!.textContent).toBe(en.answeredOnDevice);
+  });
+  it("offers to delete the rules and the business line only when there is one of them", async () => {
+    await check(await open(null, { csv: "Date,Description,Amount\n2026-01-05,MYSTERY,-5.00" }));
+    expect(root.querySelector("#tx-rules")!.textContent).toContain(en.rulesEmpty);
+    expect(root.querySelector("#tx-delete-all")).toBeNull();
   });
   it("shows 10 rows at first, then 50 more on each request, and says how many are left", async () => {
     const big = ["Date,Description,Amount", ...Array.from({ length: 75 }, (_, i) => `2026-01-05,MERCHANT ${i},-1.00`)].join("\n");

@@ -192,7 +192,9 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
     const ms = modelState;
     const nodes: HTMLElement[] = [el("p", { class: "tx-model-state", id: "tx-model-state" }, ms === "available" ? s.stateAvailable : ms === "downloadable" ? s.stateDownloadable : ms === "downloading" ? s.stateDownloading : ms === "unavailable" ? s.stateUnavailable : "")];
     if (ms === "unavailable") {
-      nodes.push(el("p", { class: "tx-note", id: "tx-model-works" }, s.stateUnavailableWorks), el("p", { class: "tx-note", id: "tx-model-how" }, s.stateUnavailableHow));
+      // How to turn the model on is folded: the owner who needs it opens it, the first screen stays short.
+      nodes.push(el("p", { class: "tx-note", id: "tx-model-works" }, s.stateUnavailableWorks),
+        el("details", { class: "tx-model-more" }, el("summary", {}, s.modelHowSummary), el("p", { class: "tx-note", id: "tx-model-how" }, s.stateUnavailableHow)));
     }
     if (ms === "downloadable" && model) {
       const dl = el("button", { type: "button", class: "secondary", id: "tx-download" }, downloadPercent === null ? s.downloadButton : s.downloadProgress(downloadPercent));
@@ -677,17 +679,18 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
 
     root.append(
       el("h2", {}, s.columnsTitle),
-      el("p", { class: "tx-mode", id: "tx-mode" }, `${modeLine()}. `, el("strong", {}, s.answeredOnDevice)),
-      // The two numbers the owner looks for first, as two boxes. The sentence under them says the same for a screen reader.
+      el("p", { class: "tx-mode", id: "tx-mode" }, `${modeLine()}. `, el("strong", { class: "tx-answered" }, s.answeredOnDevice)),
+      // The two numbers the owner looks for first, as two boxes. The sentences under them say the same for a screen reader only: on screen
+      // the boxes say it once.
       el("div", { class: "tx-boxes", aria: { hidden: "true" } },
         el("div", { class: "tx-box tx-box-stays" }, el("span", { class: "tx-box-number" }, String(c.stays)), el("span", {}, s.staysHeading)),
         el("div", { class: "tx-box tx-box-cloud" }, el("span", { class: "tx-box-number" }, String(c.cloud)), el("span", {}, s.cloudHeading)),
       ),
-      el("p", { class: "tx-counts", id: "tx-counts" }, s.countsLine(c.stays, c.cloud, c.toConfirm)),
-      el("p", { class: "tx-note" }, s.labelsLine(c.byLabel.business, c.byLabel.personal, c.byLabel.mixed, c.byLabel.unsure)),
+      el("p", { class: "tx-counts sr-only", id: "tx-counts" }, s.countsLine(c.stays, c.cloud, c.toConfirm)),
+      el("p", { class: "tx-note sr-only" }, s.labelsLine(c.byLabel.business, c.byLabel.personal, c.byLabel.mixed, c.byLabel.unsure)),
     );
     if (stats && stats.modelFailures > 0) root.append(el("p", { class: "tx-note" }, s.modeFailed(stats.modelFailures)));
-    if (c.cloud === 0) root.append(el("p", { class: "tx-note", id: "tx-all-stay" }, s.everythingStays));
+    if (c.cloud === 0) root.append(el("p", { class: "tx-note sr-only", id: "tx-all-stay" }, s.everythingStays));
     const dialog = percentDialog();
     if (dialog) root.append(dialog);
 
@@ -773,9 +776,13 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
       const ul = el("ul", { class: "tx-mixed-list" });
       for (const m of mixed) {
         const name = merchantName(m.merchantKey);
-        const change = el("button", { type: "button", class: "secondary tx-set-percent-merchant" }, m.percent === undefined ? s.setPercentButton(name) : s.changePercentButton(name));
+        // A card like the ones above: the bank's name, where it stands, and a short button whose spoken label names the merchant.
+        const change = el("button", { type: "button", class: "secondary tx-set-percent-merchant" }, m.percent === undefined ? s.setPercentShort : s.changePercentShort);
+        change.setAttribute("aria-label", m.percent === undefined ? s.setPercentButton(name) : s.changePercentButton(name));
         change.addEventListener("click", () => openPercent(m.merchantKey, "merchant"));
-        ul.append(el("li", {}, m.percent === undefined ? `${name}: ${s.mixedNoPercent}` : s.mixedLine(name, m.percent, m.count, formatMoney(m.sent)), " ", change));
+        ul.append(el("li", {}, el("strong", {}, m.sample), " ", el("span", { class: "tx-note" }, `(${s.helperRows(m.count)})`),
+          el("div", { class: "tx-note" }, m.percent === undefined ? s.mixedNoPercent : s.mixedShort(m.percent, formatMoney(m.sent))),
+          el("div", { class: "tx-actions" }, change)));
       }
       root.append(el("section", { class: "tx-mixed", id: "tx-mixed" }, el("h3", {}, s.mixedTitle), el("p", { class: "tx-note" }, s.mixedHelp), ul));
     }
@@ -803,7 +810,8 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
       if (ruleKeys.length > 5) rulesBox.append(el("details", { id: "tx-rules-list" }, el("summary", {}, s.rulesShow(ruleKeys.length)), ul));
       else rulesBox.append(ul);
     }
-    rulesBox.append(el("p", {}, el("button", { type: "button", class: "secondary", id: "tx-delete-all", onclick: () => {
+    // Only when there is something to delete: rules, or a saved business line.
+    if (ruleKeys.length > 0 || (readBusinessLine(deps.storage) ?? "") !== "") rulesBox.append(el("p", {}, el("button", { type: "button", class: "secondary", id: "tx-delete-all", onclick: () => {
       clearRules(deps.storage);
       clearBusinessLine(deps.storage);
       rules = {};

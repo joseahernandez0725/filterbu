@@ -46,6 +46,10 @@ describe("basic mode screen", () => {
     expect(root.textContent).toContain(en.readyBasic);
     expect(byText(en.copyNote)).toBeTruthy();
     expect(($("#text") as HTMLTextAreaElement).readOnly).toBe(true);
+    // The note is below; the pasted text is not shown a second time above it.
+    expect(($("#text").closest("form") as HTMLFormElement).hidden).toBe(true);
+    byText(en.startOver).click();
+    expect(($("#text").closest("form") as HTMLFormElement).hidden).toBe(false);
   });
 
   it("an unsure text asks the owner, who answers yes", async () => {
