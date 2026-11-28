@@ -190,8 +190,8 @@ The limits:
 - **The model can be wrong.** A personal text judged business reaches the review screen, not the server: nothing leaves without the click.
 - **A cloud summary sends text to Google.** It is off until the owner says yes.
 - **A cloud summary costs the owner money**, so on the hosted site it opens only with the judges' token in Settings. The page holds only the
-  token's SHA-256 (`cloudKeySha256`) and compares it in the browser: a lock for visitors, not a server-side wall. The hard limit is the
-  project's spend cap.
+  token's SHA-256 (`cloudKeySha256`) and compares it in the browser: a lock for visitors, not a server-side wall. The hard limits are a
+  daily quota of 200 cloud calls on the Gemini API and the project's spend cap.
 - **Data terms depend on the Firebase plan.** On the no-cost plan, content may be used to improve Google products. The hosted project is on
   Blaze (paid tier), with a $2 spend cap.
 - **The region is decided by Google from the IP address**: a best effort, not a guarantee.
