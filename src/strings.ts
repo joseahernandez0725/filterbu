@@ -167,6 +167,7 @@ export const en: Strings = {
     "no-model": "The summary is the original text because this computer cannot run the on-device model. Shorten it by hand if you like.",
     "model-not-ready": "The summary is the original text because the on-device model is not ready yet. Shorten it by hand if you like.",
     region: "The summary is the original text because the cloud summary is not available where you are, or right now.",
+    "judges-only": "The summary is the original text because the cloud summary is open only to the contest judges: paste the judges' token in Settings to try it. Nothing was sent.",
     cancelled: "The summary is the original text because you cancelled.",
     timeout: "The summary is the original text because the summary took too long.",
     empty: "The summary is the original text because the model gave no answer.",

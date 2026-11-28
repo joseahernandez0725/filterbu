@@ -40,6 +40,7 @@ production build bundles only the fields below and stops if the provider is not 
 | `appCheck.provider` | `debug` (localhost only; refused anywhere else before any request) or `recaptcha-enterprise` (production) |
 | `appCheck.siteKey` | The reCAPTCHA Enterprise site key; required with `recaptcha-enterprise` |
 | `backendUrl` | The default server address for Send (the owner can change it in Settings). On the hosted site it is the site itself: Hosting forwards `/api/**` to the backend |
+| `cloudKeySha256` | The SHA-256 (64 hex characters) of the token that opens the cloud summaries: the page hashes the token pasted in Settings and compares. Required by a production build; with the debug provider and no value, the cloud summaries are open. Never the token itself |
 
 **Remote Config** parameters (all optional; every value is validated and an invalid one gives the code default):
 

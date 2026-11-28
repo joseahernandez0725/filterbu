@@ -162,6 +162,7 @@ export type SummaryProblem =
   | "nothing" // no row goes to the cloud
   | "declined" // the owner said no
   | "region" // the region parameter does not allow it, or could not be read
+  | "judges-only" // the judges' token is not in Settings (privacy/cloudKey.ts): no consent is asked, nothing is requested
   | "cancelled"
   | "timeout"
   | "error" // the call failed (no App Check token, network, wrong source)
@@ -180,6 +181,8 @@ export interface CloudSummaryDeps {
   clock: ClockPort;
   language: SummaryLanguage;
   timeoutMs?: number;
+  /** Whether this browser may use the cloud at all (the judges' token). Absent: no lock (tests, copies wired by hand). */
+  cloudKey?: () => Promise<boolean>;
 }
 
 type Raced = { tag: "ok"; text: string } | { tag: "failed" } | { tag: "timeout" } | { tag: "cancelled" };
@@ -188,6 +191,8 @@ type Raced = { tag: "ok"; text: string } | { tag: "failed" } | { tag: "timeout" 
 export async function summarizeBusinessColumn(deps: CloudSummaryDeps, rows: readonly LabeledRow[], cancel: CancelToken = makeCancelToken()): Promise<SummaryOutcome> {
   const payload = buildSummaryPayload(rows);
   if (payload.rows.length === 0) return { kind: "problem", problem: "nothing", calls: 0 };
+  // The lock comes before the consent question: without the judges' token there is nothing to agree to.
+  if (deps.cloudKey && !(await deps.cloudKey())) return { kind: "problem", problem: "judges-only", calls: 0 };
   const consent = readSummaryConsent(deps.storage);
   if (consent === "off") return { kind: "problem", problem: "declined", calls: 0 };
   // Ask first: nothing is requested from Google (not even Remote Config) before the owner has said yes.

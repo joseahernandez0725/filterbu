@@ -11,5 +11,6 @@
     "provider": "debug",
     "siteKey": ""
   },
-  "backendUrl": ""
+  "backendUrl": "",
+  "cloudKeySha256": ""
 }

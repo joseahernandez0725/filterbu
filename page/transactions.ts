@@ -45,6 +45,8 @@ export interface TransactionsDeps {
   /** The client that sends the rows of the cloud column to the owner's business (task 8). Absent: the button says it is not set up. */
   send?: TransactionSendPort | null;
   remote?: RemotePort | null;
+  /** Whether this browser may use the cloud (the judges' token). Absent: no lock. */
+  cloudKey?: () => Promise<boolean>;
   /** The date written in a rule. */
   today?: () => string;
 }
@@ -501,7 +503,7 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
     const cancel = makeCancelToken();
     summaryUi = { kind: "running", cancel };
     render();
-    const out = await summarizeBusinessColumn({ model: deps.cloud, remote: deps.remote, storage: deps.storage, clock, language: fixed ? "en" : lang }, rows, cancel);
+    const out = await summarizeBusinessColumn({ model: deps.cloud, remote: deps.remote, storage: deps.storage, clock, language: fixed ? "en" : lang, cloudKey: deps.cloudKey }, rows, cancel);
     if (summaryUi.kind !== "running" || summaryUi.cancel !== cancel) return; // the rows changed meanwhile: this answer is about other rows
     if (out.kind === "summary") summaryUi = { kind: "done", sentences: out.sentences, leftOut: out.leftOut, totals: out.totals };
     else if (out.kind === "needs-consent") summaryUi = { kind: "consent" };
@@ -534,12 +536,21 @@ export function mountTransactions(root: HTMLElement, deps: TransactionsDeps) {
     button.addEventListener("click", () => {
       summaryUi = { kind: "idle" };
       if (!deps.cloud || !deps.remote) { summaryUi = { kind: "problem", problem: "unavailable" }; render(); return; }
-      // The consent question comes first and needs no call: nothing is asked of anyone until the owner has said yes.
-      const answer = readSummaryConsent(deps.storage);
-      const hasRows = (rows ?? []).some((r) => columnOf(r) === "cloud");
-      if (hasRows && answer === "unasked") { summaryUi = { kind: "consent" }; render(); return; }
-      if (hasRows && answer === "off") { summaryUi = { kind: "problem", problem: "declined" }; render(); return; }
-      void runSummary();
+      const proceed = () => {
+        // The consent question comes first and needs no call: nothing is asked of anyone until the owner has said yes.
+        const answer = readSummaryConsent(deps.storage);
+        const hasRows = (rows ?? []).some((r) => columnOf(r) === "cloud");
+        if (hasRows && answer === "unasked") { summaryUi = { kind: "consent" }; render(); return; }
+        if (hasRows && answer === "off") { summaryUi = { kind: "problem", problem: "declined" }; render(); return; }
+        void runSummary();
+      };
+      if (!deps.cloudKey) { proceed(); return; }
+      // The lock comes before the consent question: without the judges' token there is nothing to agree to.
+      void deps.cloudKey().then((ok) => {
+        if (ok) { proceed(); return; }
+        summaryUi = { kind: "problem", problem: "judges-only" };
+        render();
+      });
     });
     box.append(el("p", {}, button));
     const consent = readSummaryConsent(deps.storage);

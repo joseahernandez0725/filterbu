@@ -5,6 +5,7 @@ import { parseConfig } from "../src/config";
 import { createFirebaseTransactionDevice } from "../src/firebase/transactionDevice";
 import { createFirebaseCloudSummary } from "../src/firebase/cloudSummary";
 import { createFirebaseRemote } from "../src/firebase/remoteConfig";
+import { createCloudKeyCheck } from "../src/privacy/cloudKey";
 import type { CloudSummaryPort, RemotePort, TransactionModelPort } from "../src/ports";
 import { browserStorage, readBackend, readToken } from "../src/settings";
 import { createTransactionSendClient, type TransactionSendPort } from "../src/transactions/sendClient";
@@ -22,6 +23,7 @@ async function start(): Promise<void> {
   let cloud: CloudSummaryPort | null = null;
   let remote: RemotePort | null = null;
   let send: TransactionSendPort | null = null;
+  let cloudKey: (() => Promise<boolean>) | undefined;
   if (import.meta.env.MODE === "fakes" && params.has("fakes")) {
     const fakes = await import("./txFakes");
     model = fakes.fakeTransactionModel(params.get("fakes"));
@@ -32,9 +34,11 @@ async function start(): Promise<void> {
     // Nothing is loaded or requested here: Firebase, App Check and Remote Config start only when the owner asks for the summary.
     cloud = createFirebaseCloudSummary(parsed.config);
     remote = createFirebaseRemote(parsed.config);
+    // The cloud costs the owner money: only the judges' token (pasted in Settings) opens it on the hosted page.
+    cloudKey = createCloudKeyCheck({ expectedSha256: parsed.config.cloudKeySha256, provider: parsed.config.appCheck.provider, storage });
   }
   // The send client reads the server address and the token of the capture page's settings at send time; it works with no Firebase setup.
   if (!send) send = createTransactionSendClient({ backendUrl: () => readBackend(storage, parsed.ok ? parsed.config.backendUrl : ""), token: () => readToken(storage) });
-  mountTransactions(document.getElementById("app")!, { storage, model, cloud, remote, send });
+  mountTransactions(document.getElementById("app")!, { storage, model, cloud, remote, send, cloudKey });
 }
 void start();

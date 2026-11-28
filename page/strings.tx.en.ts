@@ -128,7 +128,7 @@ export interface TxStrings {
   summaryConsentAllow: string;
   summaryConsentDecline: string;
   summaryConsentToggle: string;
-  summaryProblems: Record<"nothing" | "declined" | "region" | "cancelled" | "timeout" | "error" | "bad-answer" | "mismatch" | "unavailable", string>;
+  summaryProblems: Record<"nothing" | "declined" | "region" | "judges-only" | "cancelled" | "timeout" | "error" | "bad-answer" | "mismatch" | "unavailable", string>;
   percentTitle: (merchant: string) => string;
   percentLabel: string;
   percentHelp: string;
@@ -329,6 +329,7 @@ export const en: TxStrings = {
     nothing: "Nothing goes to the cloud, so there is nothing to summarize.",
     declined: "The cloud summary is off. Turn it on below if you want it.",
     region: "The cloud summary is not available here (or it could not be checked). Nothing was sent.",
+    "judges-only": "The cloud summary is open only to the contest judges: paste the judges' token in the settings of the capture page to try it. Nothing was sent.",
     cancelled: "Stopped. Nothing was kept.",
     timeout: "The cloud took too long. Try again.",
     error: "The cloud summary could not be made. Nothing is shown. Try again.",

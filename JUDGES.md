@@ -9,7 +9,7 @@ anything leaves; the personal part is dropped there, and only what the owner app
 | Video | [VIDEO_URL] (under 3 minutes) |
 | Platform | Web / Chrome |
 | Where Firebase AI Logic is called | [`src/firebase/models.ts`](src/firebase/models.ts) |
-| Accounts, keys or tokens needed | **None** to try the filter, the summaries and the bank statement. Only Send needs a token (section 3) |
+| Accounts, keys or tokens needed | **None** to try the filter, the on-device summaries and the bank statement. The cloud summaries and Send need the judges' token (section 3) |
 
 ---
 
@@ -38,7 +38,7 @@ CPU with 16 GB of RAM). On Android, iOS and other browsers the basic mode runs.
 2. Repeat steps 2 and 3. Now the line says **"Checked by the model on this computer"**, and the on-device model writes the summary, with no network.
 3. On the bank statement, click **Check what stays on this computer**. The model **only suggests**: what it proposes as business waits in
    **To confirm** until you confirm it. **Confirm suggestions** confirms them all at once.
-4. Optional: **Summarize my business column**. After its own consent, Gemini in the cloud reads only the rows in **Goes to the cloud**. In
+4. Optional: paste the judges' token in **Settings** (section 3), then **Summarize my business column**. After its own consent, Gemini in the cloud reads only the rows in **Goes to the cloud**. In
    Network you see one Firebase AI request, and its text holds only those rows, cleaned.
 
 ## 3. What the demo does not cover, and why
@@ -46,8 +46,10 @@ CPU with 16 GB of RAM). On Android, iOS and other browsers the basic mode runs.
 - **Send** needs a token for the owner's business account. Without a token nothing can be sent, and that is by design: a note can be copied.
   To try Send, use the judges' token given in the Devpost testing instructions: paste it in **Settings** on https://filterbu.web.app. It
   only writes to the fictional demo business.
-- **A cloud summary** runs only after you say yes, and only where the region allows it (it is off in the EEA, Switzerland and the UK, by
-  Remote Config). The note summary goes to the cloud only when your computer has no on-device model.
+- **A cloud summary** runs only with the judges' token in **Settings**, only after you say yes, and only where the region allows it (it is
+  off in the EEA, Switzerland and the UK, by Remote Config). A cloud call costs the owner money, so the hosted page keeps it closed to other
+  visitors; the page holds only the token's SHA-256, never the token. The note summary goes to the cloud only when your computer has no
+  on-device model.
 
 ---
 
@@ -91,5 +93,5 @@ README → "What was built during the contest".
 > and click Check: it is dropped on your computer and no request is made. Paste "Customers ask about permit costs before they sign a
 > contract." and click Check: it becomes a note to review. For the bank statement, open https://filterbu.web.app/transactions.html and click
 > "Use the example business" (an invented year of a fictional business). With desktop Chrome and Gemini Nano, the same steps run on the
-> on-device model. To try Send, paste this judges' token in Settings: [TOKEN, only in this Devpost field]. Full guide:
+> on-device model. To try the cloud summaries and Send, paste this judges' token in Settings: [TOKEN, only in this Devpost field]. Full guide:
 > https://github.com/joseahernandez0725/filterbu/blob/main/JUDGES.md

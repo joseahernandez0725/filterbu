@@ -36,6 +36,7 @@ const FULL = {
   firebase: { apiKey: "k", authDomain: "a", projectId: "p", storageBucket: "b", messagingSenderId: "m", appId: "i" },
   appCheck: { provider: "debug", siteKey: "" },
   backendUrl: "",
+  cloudKeySha256: "",
 };
 const added: string[] = [];
 let observer: MutationObserver;

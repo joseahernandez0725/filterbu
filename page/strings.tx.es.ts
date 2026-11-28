@@ -157,6 +157,7 @@ export const es: TxStrings = {
     nothing: "Nada va a la nube, así que no hay nada que resumir.",
     declined: "El resumen en la nube está apagado. Enciéndelo abajo si lo quieres.",
     region: "El resumen en la nube no está disponible aquí (o no se pudo comprobar). No se envió nada.",
+    "judges-only": "El resumen en la nube solo está abierto para los jueces del concurso: pega el token de los jueces en los ajustes de la página de captura para probarlo. No se envió nada.",
     cancelled: "Se detuvo. No se guardó nada.",
     timeout: "La nube tardó demasiado. Inténtalo de nuevo.",
     error: "No se pudo hacer el resumen en la nube. No se muestra nada. Inténtalo de nuevo.",

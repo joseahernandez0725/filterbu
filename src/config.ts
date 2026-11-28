@@ -1,4 +1,5 @@
-/** The module's configuration: the owner's Firebase web config plus App Check and the backend address. */
+/** The module's configuration: the owner's Firebase web config plus App Check, the backend address and the cloud key's hash. */
+import { normalizeCloudKey } from "./privacy/cloudKey";
 
 export interface FirebaseWebConfig {
   apiKey: string;
@@ -13,6 +14,8 @@ export interface PrivateCaptureConfig {
   firebase: FirebaseWebConfig;
   appCheck: { provider: "debug" | "recaptcha-enterprise"; siteKey: string };
   backendUrl: string;
+  /** SHA-256 (64 hex) of the judges' token that opens the cloud summaries, or "" (see `privacy/cloudKey.ts`). Never the token. */
+  cloudKeySha256: string;
 }
 
 export type ConfigResult = { ok: true; config: PrivateCaptureConfig } | { ok: false; reason: string };
@@ -45,5 +48,5 @@ export function parseConfig(raw: unknown): ConfigResult {
   if (backendUrl && !/^https?:\/\//i.test(backendUrl)) {
     return { ok: false, reason: "The backend address in the configuration must start with http or https." };
   }
-  return { ok: true, config: { firebase, appCheck: { provider, siteKey: str(r.appCheck?.siteKey) }, backendUrl } };
+  return { ok: true, config: { firebase, appCheck: { provider, siteKey: str(r.appCheck?.siteKey) }, backendUrl, cloudKeySha256: normalizeCloudKey(r.cloudKeySha256) } };
 }

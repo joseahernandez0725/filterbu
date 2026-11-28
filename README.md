@@ -28,7 +28,8 @@ there. Only what the owner approves can leave.**
 4. Open https://filterbu.web.app/transactions.html and click **Use the example business**: one invented year of a fictional business
    (Demo Home Repairs, 414 rows) is sorted into two columns, **Stays on this device** and **Goes to the cloud**.
 
-No key, token or account is needed. Without Gemini Nano the page says "Checked by simple rules on this computer" and keeps working.
+No key, token or account is needed for the filter, the sorting and the on-device summaries (the cloud summaries open with the judges'
+token, see [`JUDGES.md`](JUDGES.md)). Without Gemini Nano the page says "Checked by simple rules on this computer" and keeps working.
 The details, and the test with the on-device model, are in [`JUDGES.md`](JUDGES.md).
 
 ---
@@ -92,8 +93,8 @@ Firebase AI Logic has four inference modes. FilterBu uses three, each built in o
 |---|---|---|
 | Filter a note; sort a bank row | `ONLY_ON_DEVICE` | It is not yet known whether the text may leave, so it must never reach the cloud. If the device cannot answer, the rules and the owner decide: **there is no cloud fallback**. |
 | Summarize a note, model on the computer | `ONLY_ON_DEVICE` | Used whenever the device model is there, whatever the cloud switch says. |
-| Summarize a note, no model on the computer | `PREFER_ON_DEVICE` with `inCloudParams` | Only after the owner's yes, the region check and an App Check token. The SDK's `inferenceSource` says which one ran, and the screen shows it. |
-| Summarize the business column | `ONLY_IN_CLOUD` | It runs on rows the owner already put in "Goes to the cloud", after its own consent, the region check and App Check. An answer that did not come from the cloud is refused, and its numbers are checked by code. |
+| Summarize a note, no model on the computer | `PREFER_ON_DEVICE` with `inCloudParams` | Only with the judges' token on the hosted site, after the owner's yes, the region check and an App Check token. The SDK's `inferenceSource` says which one ran, and the screen shows it. |
+| Summarize the business column | `ONLY_IN_CLOUD` | It runs on rows the owner already put in "Goes to the cloud", with the judges' token on the hosted site, after its own consent, the region check and App Check. An answer that did not come from the cloud is refused, and its numbers are checked by code. |
 | (not used) | `PREFER_IN_CLOUD` | It would send text the device could have handled. |
 
 **The non-obvious decision:** here the device is not there to save cost or latency. **It is the privacy barrier.** That is why the filter
@@ -188,6 +189,9 @@ The limits:
 
 - **The model can be wrong.** A personal text judged business reaches the review screen, not the server: nothing leaves without the click.
 - **A cloud summary sends text to Google.** It is off until the owner says yes.
+- **A cloud summary costs the owner money**, so on the hosted site it opens only with the judges' token in Settings. The page holds only the
+  token's SHA-256 (`cloudKeySha256`) and compares it in the browser: a lock for visitors, not a server-side wall. The hard limit is the
+  project's spend cap.
 - **Data terms depend on the Firebase plan.** On the no-cost plan, content may be used to improve Google products. The hosted project is on
   Blaze (paid tier), with a $2 spend cap.
 - **The region is decided by Google from the IP address**: a best effort, not a guarantee.
@@ -221,7 +225,8 @@ You need Node 24, and desktop Chrome for the on-device model.
 
 1. `npm install`, then `npm run dev`, and open `http://localhost:5191/page/` (notes) or `http://localhost:5191/page/transactions.html`.
 2. For the real model: copy `firebase-config.example.json` to `firebase-config.local.json` with your Firebase web app's values and
-   `appCheck.provider = "debug"`. Without that file the page runs in basic mode and says so.
+   `appCheck.provider = "debug"`. Without that file the page runs in basic mode and says so. With the debug provider and no
+   `cloudKeySha256` the cloud summaries are open; a production build needs `cloudKeySha256` (the SHA-256 of the token that opens them).
 3. `npm run build:standalone` builds the site into `dist/`; `firebase.json` serves it.
 
 Configuration, Remote Config, what each place receives, and how to reuse the core in another app: [`docs/reference.md`](docs/reference.md).

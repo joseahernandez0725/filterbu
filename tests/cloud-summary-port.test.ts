@@ -23,6 +23,7 @@ const CFG = {
   firebase: { apiKey: "k", authDomain: "a", projectId: "p", storageBucket: "b", messagingSenderId: "m", appId: "i" },
   appCheck: { provider: "debug" as const, siteKey: "" },
   backendUrl: "",
+  cloudKeySha256: "",
 };
 const REQUEST = { modelId: "gemini-test", instruction: "the fixed instruction", turn: "the turn" };
 beforeEach(() => { tokenError = null; source = "in_cloud"; order.length = 0; vi.clearAllMocks(); resetFirebaseForTests(); });

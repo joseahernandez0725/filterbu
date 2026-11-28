@@ -4,7 +4,7 @@
  * `page/main.ts` imports the whole configuration JSON, and a JSON default import is bundled whole. So any extra field someone
  * adds to the file (a note, a reCAPTCHA secret, a debug token) would be served to every visitor. This plugin loads the file
  * through `pickPublicConfig`, which keeps only the public Firebase web config, the App Check provider and site key, and the
- * backend address, and it stops the build if the provider is not the production one.
+ * backend address and the cloud key's hash, and it stops the build if the provider is not the production one or the hash is missing.
  */
 import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
@@ -16,6 +16,8 @@ export interface PublicConfig {
   firebase: Partial<Record<(typeof FIREBASE_KEYS)[number], string>>;
   appCheck: { provider: string; siteKey: string };
   backendUrl: string;
+  /** SHA-256 of the judges' token (64 hex). A hash is safe to serve; the token itself is never in the file. */
+  cloudKeySha256: string;
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -30,7 +32,11 @@ export function pickPublicConfig(raw: unknown): PublicConfig {
   if (provider !== PRODUCTION_PROVIDER) {
     throw new Error(`appCheck.provider must be "${PRODUCTION_PROVIDER}" in a production build (the debug provider only runs on localhost).`);
   }
-  return { firebase, appCheck: { provider, siteKey: str(r.appCheck?.siteKey) }, backendUrl: str(r.backendUrl) };
+  const cloudKeySha256 = str(r.cloudKeySha256).trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(cloudKeySha256)) {
+    throw new Error("cloudKeySha256 must be the SHA-256 of the judges' token (64 hex characters) in a production build, or the cloud summaries stay closed for everyone.");
+  }
+  return { firebase, appCheck: { provider, siteKey: str(r.appCheck?.siteKey) }, backendUrl: str(r.backendUrl), cloudKeySha256 };
 }
 
 /**

@@ -43,10 +43,11 @@ afterEach(() => { net.uninstall(); vi.restoreAllMocks(); });
 const seedInsurance = () => store.set(RULES_KEY, JSON.stringify({ "general liability insurance premium|out": { label: "business", at: "t" } }));
 const click = (sel: string) => (root.querySelector(sel) as HTMLElement).click();
 const text = () => root.textContent ?? "";
-async function open(model: FakeTransactionModel | null, opts: { csv?: string; strings?: typeof en; cloud?: FakeCloudSummary | null; remote?: FakeRemote | null; send?: FakeTransactionSend | null } = {}) {
+async function open(model: FakeTransactionModel | null, opts: { csv?: string; strings?: typeof en; cloud?: FakeCloudSummary | null; remote?: FakeRemote | null; send?: FakeTransactionSend | null; cloudKey?: () => Promise<boolean> } = {}) {
   const app = mountTransactions(root, {
     storage: store, model, readFile: async () => opts.csv ?? CSV, ...(opts.strings ? { strings: opts.strings } : {}),
     ...(opts.cloud !== undefined ? { cloud: opts.cloud } : {}), ...(opts.remote !== undefined ? { remote: opts.remote } : {}), ...(opts.send !== undefined ? { send: opts.send } : {}),
+    ...(opts.cloudKey ? { cloudKey: opts.cloudKey } : {}),
   });
   await app.chooseFile(new File(["x"], "a.csv"));
   click("#tx-continue");
@@ -531,10 +532,10 @@ describe("the cloud summary of the business column", () => {
     "2026-03-05,Zelle payment from Pat Lee fence memo,500.00",
   ].join("\n");
   const GOOD: CloudSummaryScript = { kind: "sentences", sentences: ["The business had 3 rows.", "Rent was the largest cost at 1,800.00.", "Nothing else can be said from these rows."] };
-  async function summaryScreen(script: CloudSummaryScript = GOOD, over: { remote?: FakeRemote | null; cloud?: FakeCloudSummary | null } = {}) {
+  async function summaryScreen(script: CloudSummaryScript = GOOD, over: { remote?: FakeRemote | null; cloud?: FakeCloudSummary | null; cloudKey?: () => Promise<boolean> } = {}) {
     const cloud = over.cloud !== undefined ? over.cloud : new FakeCloudSummary(script);
     const remote = over.remote !== undefined ? over.remote : new FakeRemote({ regionAllowed: true });
-    const app = await open(null, { csv: SUM_CSV, cloud, remote });
+    const app = await open(null, { csv: SUM_CSV, cloud, remote, cloudKey: over.cloudKey });
     await check(app);
     // The rent, the insurance and the payroll fee are suggestions of universal rules: the owner confirms them (this is what puts them in the cloud column).
     click("#tx-confirm-suggestions");
@@ -557,6 +558,22 @@ describe("the cloud summary of the business column", () => {
     expect((remote as FakeRemote).loads).toBe(0);
     expect(store.get(SUMMARY_CONSENT_KEY)).toBeNull();
     expect(net.calls).toEqual([]);
+  });
+  it("without the judges' token: says so before any consent question, and asks nothing of anyone", async () => {
+    const { cloud, remote } = await summaryScreen(GOOD, { cloudKey: async () => false });
+    click("#tx-summarize");
+    await answered();
+    expect(root.querySelector("#tx-summary-problem")!.textContent).toBe(en.summaryProblems["judges-only"]);
+    expect(root.querySelector("#tx-summary-consent-panel")).toBeNull();
+    expect(store.get(SUMMARY_CONSENT_KEY)).toBeNull();
+    expect((cloud as FakeCloudSummary).calls).toHaveLength(0);
+    expect((remote as FakeRemote).loads).toBe(0);
+    expect(net.calls).toEqual([]);
+  });
+  it("with the judges' token: the consent question as before", async () => {
+    await summaryScreen(GOOD, { cloudKey: async () => true });
+    click("#tx-summarize");
+    await vi.waitFor(() => expect(root.querySelector("#tx-summary-consent-panel")).not.toBeNull());
   });
   it("declining keeps it off, calls nothing, and says so; the choice can be changed from the checkbox", async () => {
     const { cloud, remote } = await summaryScreen();

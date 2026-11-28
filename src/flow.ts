@@ -51,6 +51,8 @@ export interface SummarySetup {
   clock?: ClockPort;
   /** Summary timeout (default 60 s). */
   timeoutMs?: number;
+  /** Whether this browser may use the cloud at all (the judges' token, `privacy/cloudKey.ts`). Absent: no lock. */
+  cloudKey?: () => Promise<boolean>;
 }
 export interface FlowDeps {
   device: DeviceModelPort;

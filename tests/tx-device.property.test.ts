@@ -43,6 +43,7 @@ const FULL = {
   firebase: { apiKey: "k", authDomain: "a", projectId: "p", storageBucket: "b", messagingSenderId: "m", appId: "i" },
   appCheck: { provider: "debug", siteKey: "" },
   backendUrl: "",
+  cloudKeySha256: "",
 };
 const cfg = () => {
   const c = parseConfig(FULL);

@@ -2,6 +2,7 @@ import { parseConfig } from "../src/config";
 import { createFirebaseDevice } from "../src/firebase/device";
 import { createFirebaseRemote } from "../src/firebase/remoteConfig";
 import { createFirebaseSummarizer } from "../src/firebase/summarizer";
+import { createCloudKeyCheck } from "../src/privacy/cloudKey";
 import { CaptureFlow } from "../src/flow";
 import type { DeviceModelPort, SummaryModelPort } from "../src/ports";
 import type { Fakes } from "./testFakes";
@@ -36,6 +37,8 @@ async function start(): Promise<void> {
       model: fakes ? fakes.model : parsed.ok ? createFirebaseSummarizer(parsed.config) : withoutSummary,
       remote: fakes ? fakes.remote : parsed.ok ? createFirebaseRemote(parsed.config) : null,
       storage,
+      // The cloud costs the owner money: only the judges' token (pasted in Settings) opens it on the hosted page.
+      cloudKey: fakes || !parsed.ok ? undefined : createCloudKeyCheck({ expectedSha256: parsed.config.cloudKeySha256, provider: parsed.config.appCheck.provider, storage }),
     },
     send: fakes
       ? fakes.send

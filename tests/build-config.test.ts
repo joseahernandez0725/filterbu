@@ -14,11 +14,13 @@ import { pickPublicConfig, publicFirebaseConfig } from "../build/publicConfig";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FIXTURE = "firebase-config.build-test.json";
 const PUBLIC = { apiKey: "fixture-public-api-key", projectId: "fixture-project", appId: "1:2:web:fixture", siteKey: "fixture-site-key" };
+const KEY_HASH = "a".repeat(64); // a fictional SHA-256: the hash is public, the token never is
 const PRIVATE = ["fixture-secret-debug-token-1", "fixture-recaptcha-secret-2", "fixture-private-note-3", "fixture-unknown-firebase-field-4"];
-const fixture = (provider: string) => ({
+const fixture = (provider: string, cloudKeySha256: string = KEY_HASH) => ({
   firebase: { apiKey: PUBLIC.apiKey, projectId: PUBLIC.projectId, appId: PUBLIC.appId, authDomain: "", unknownField: PRIVATE[3] },
   appCheck: { provider, siteKey: PUBLIC.siteKey, secretKey: PRIVATE[1], debugToken: PRIVATE[0] },
   backendUrl: "https://contentbu.web.app",
+  cloudKeySha256,
   notes: PRIVATE[2],
 });
 const outDirs: string[] = [];
@@ -68,7 +70,15 @@ describe("pickPublicConfig", () => {
       firebase: { apiKey: PUBLIC.apiKey, projectId: PUBLIC.projectId, appId: PUBLIC.appId },
       appCheck: { provider: "recaptcha-enterprise", siteKey: PUBLIC.siteKey },
       backendUrl: "https://contentbu.web.app",
+      cloudKeySha256: KEY_HASH,
     });
+  });
+  it("lowercases the cloud key's hash, and refuses a missing or malformed one (the cloud would be closed for the judges too)", () => {
+    expect(pickPublicConfig(fixture("recaptcha-enterprise", "A".repeat(64))).cloudKeySha256).toBe(KEY_HASH);
+    for (const bad of ["", "a".repeat(63), "g".repeat(64), PRIVATE[0]]) {
+      expect(() => pickPublicConfig(fixture("recaptcha-enterprise", bad))).toThrow(/cloudKeySha256/);
+      try { pickPublicConfig(fixture("recaptcha-enterprise", bad)); } catch (e) { expect(String(e)).not.toContain(PRIVATE[0]); }
+    }
   });
   it("refuses the debug provider, an unknown one and a missing one, and the message carries no value", () => {
     for (const p of ["debug", "recaptcha-v3", ""]) {
@@ -101,7 +111,7 @@ describe("the production build of both pages (the capture page and the transacti
     expect(html).toContain("<title>FilterBu · Your bank statement</title>");
     expect(html).toMatch(/src="\/private-capture\/assets\/[^"]+\.js"/); // served under the capture page's folder, like its assets
     const text = allText(dir);
-    for (const v of [PUBLIC.apiKey, PUBLIC.projectId, PUBLIC.siteKey]) expect(text.includes(v), "a public value is missing").toBe(true);
+    for (const v of [PUBLIC.apiKey, PUBLIC.projectId, PUBLIC.siteKey, KEY_HASH]) expect(text.includes(v), "a public value is missing").toBe(true);
     PRIVATE.forEach((v, i) => expect(text.includes(v), `private value ${i + 1} is in the build`).toBe(false));
     expect(/["'`]?provider["'`]?\s*:\s*["'`]recaptcha-enterprise["'`]/.test(text), "the production provider is missing").toBe(true);
     expect(/["'`]?provider["'`]?\s*:\s*["'`]debug["'`]/.test(text), "the debug provider is in the build").toBe(false);
