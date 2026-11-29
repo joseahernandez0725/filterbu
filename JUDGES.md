@@ -6,7 +6,7 @@ anything leaves; the personal part is dropped there, and only what the owner app
 | | |
 |---|---|
 | Live demo | https://filterbu.web.app (notes) · https://filterbu.web.app/transactions.html (bank statement) |
-| Video | [VIDEO_URL] (under 3 minutes) |
+| Video | https://youtu.be/Uqej3goeaBc (under 3 minutes) |
 | Platform | Web / Chrome |
 | Where Firebase AI Logic is called | [`src/firebase/models.ts`](src/firebase/models.ts) |
 | Accounts, keys or tokens needed | **None** to try the filter, the on-device summaries and the bank statement. The cloud summaries and Send need the judges' token (section 3) |
