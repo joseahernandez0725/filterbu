@@ -82,7 +82,8 @@ wrong sometimes (8 of 67); that is why it only suggests.
 ## 6. What is new
 
 All the code in this repository was written between **14 and 30 November 2026**, within the contest period; the git history keeps the real
-dates. ContentBu, the app that receives the notes, started on 6 November in another repository and **is not included here**. Detail by date:
+dates. ContentBu, the app that receives the notes, started on 6 November in another repository; its base, AgentBu, stores the rows sent
+with "Send to my business". **Neither is included here.** Detail by date:
 README → "What was built during the contest".
 
 ---

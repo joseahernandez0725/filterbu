@@ -250,9 +250,12 @@ The specs it was built from: [`docs/spec/`](docs/spec/).
 | 24 Nov | The home-loan rule in code; App Check with reCAPTCHA Enterprise in production |
 | 25 Nov | The two property tests with exact comparisons |
 | 26 Nov | Its own repository and name, its own Hosting site, CI, the specs in `docs/spec/`, a shorter bank-statement screen on a phone |
+| 27 Nov | Polish of the screens; the cloud summaries open only with the judges' token on the hosted site |
 
 **What existed before and is not in this repository:** ContentBu, the app that receives the notes (a FastAPI backend and a PWA), started on
-6 Nov 2026 in another repository by the same author. FilterBu sends notes to it but works without it: a note can be copied.
+6 Nov 2026 in another repository by the same author; on 17 Nov its base was split out as AgentBu, the skeleton we plan to build new apps
+for small businesses on, which stores the rows sent with "Send to my business". FilterBu works without them: a note can be copied, and
+the cloud summary needs no server.
 
 **Ideas from an earlier project:** some bank-statement rules (the business line, the ACH keys of the PPD/CCD format, never merging rows) come
 from what the author learned building ContaBu, an earlier project. They were written again here; no code was copied.
