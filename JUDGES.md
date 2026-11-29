@@ -1,7 +1,12 @@
 # For judges
 
-**In one sentence:** an AI model on a small-business owner's computer separates what is personal from what is about the business **before**
-anything leaves; the personal part is dropped there, and only what the owner approved can reach the cloud.
+**In one sentence:** FilterBu uses on-device AI to separate personal from business data. Business data goes to a more powerful cloud model
+for analysis; personal data never leaves.
+
+**Why:** the author works as a bookkeeper for small businesses, and their bank statements mix the home loan with the workshop rent.
+Sorting them is still the bookkeeper's job; FilterBu does it with an AI on their own computer, so only the business part reaches the
+cloud. It is the piece that separates business from personal in AgentBu, the skeleton we plan to build new apps for small businesses
+on (README → "Where it fits").
 
 | | |
 |---|---|
@@ -58,9 +63,9 @@ CPU with 16 GB of RAM). On Android, iOS and other browsers the basic mode runs.
 | Criterion | What to look at | Where |
 |---|---|---|
 | **Technological Implementation** | Three Firebase AI Logic modes, each with a reason: `ONLY_ON_DEVICE` for the filter and the bank rows, **with no cloud fallback**; `PREFER_ON_DEVICE` with `inCloudParams` for a note summary, only with consent; `ONLY_IN_CLOUD` for the summary of rows the owner already put in the cloud column. One file builds every model and a test enforces it. App Check before every cloud call; Remote Config as the region switch; a strict CSP on Hosting. Privacy promises H1 to H8 as property tests. | README → "Hybrid inference", [`src/firebase/models.ts`](src/firebase/models.ts), [`tests/`](tests/) |
-| **Design** | A whole product, not a proof of concept: paste → filter → summarize → review → send or copy; and the bank statement with two columns, confirmations and mixed bills. The bank-statement screen in English and Spanish; the filter reads both languages. It works without the model and says so on screen. | The demo, the README screenshots |
-| **Potential Impact** | A concrete problem: the owner mixes personal and business life in the same browser and the same bank account. Measured with the real model: **0 requests, 0 planted items in any outbound text, 0 rows sent without an owner action**, in two runs of 205 rows. | README → "Measured, with its limits", [`docs/eval-transactions-real.md`](docs/eval-transactions-real.md) |
-| **Quality of the Idea** | The device is not there to save cost: **it is the privacy barrier.** The on-device model filters *before* anything exists to send, and on the bank statement it only suggests; the decision belongs to the owner and to code. | README → "Hybrid inference", "The non-obvious decision" |
+| **Design** | A whole product, not a proof of concept, for the owner or their bookkeeper: paste → filter → summarize → review → send or copy; and the bank statement with two columns, confirmations and mixed bills. The bank-statement screen in English and Spanish; the filter reads both languages. It works without the model and says so on screen. | The demo, the README screenshots |
+| **Potential Impact** | A real bookkeeping problem: many owners mix personal and business spending in the same bank account, and a whole statement handed to a cloud AI takes the personal part with it. Measured with the real model: **0 requests, 0 planted items in any outbound text, 0 rows sent without an owner action**, in two runs of 205 rows. | README → "Measured, with its limits", [`docs/eval-transactions-real.md`](docs/eval-transactions-real.md) |
+| **Quality of the Idea** | Two models, each where it makes sense: the device model separates, the cloud model analyses. The device is not there to save cost: **it is the privacy barrier.** The on-device model filters *before* anything exists to send, and on the bank statement it only suggests; the decision belongs to the owner and to code. | README → "Hybrid inference", "The non-obvious decision" |
 
 ---
 
