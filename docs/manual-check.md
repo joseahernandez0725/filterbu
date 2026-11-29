@@ -5,7 +5,7 @@ browser can do. Use fictional texts. Write the result (pass, fail, what you saw)
 and the operating system.
 
 Setup: `npm run dev` in the repository root (port 5191) with `firebase-config.local.json` on the debug provider, and
-open **http://localhost:5191/page/**. Or open the hosted page **https://contentbu.web.app/private-capture/**. Open the developer
+open **http://localhost:5191/page/**. Or open the hosted page **https://filterbu.web.app/**. Open the developer
 tools, **Network** panel, filter **Fetch/XHR**, and keep it open throughout.
 
 ## 1. States

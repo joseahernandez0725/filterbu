@@ -21,7 +21,7 @@ const PROMPT_BUSINESS = (t: string) =>
   `Answer with exactly one word, "business" or "personal": is this text about running a business?\n<text>\n${t}\n</text>`;
 const PROMPT_SUMMARY = (t: string) => `Summarize in one short sentence:\n<text>\n${t}\n</text>`;
 
-const results: Json = { page: "private-capture check", sdk: "firebase 13.3.0" };
+const results: Json = { page: "FilterBu check", sdk: "firebase 13.3.0" };
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const show = (id: string, value: unknown) => {
   $(id).textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
