@@ -25,7 +25,8 @@ on (README → "Where it fits").
    - Expected: "Kept on this computer and dropped. Nothing was sent." The counter of dropped texts goes up by one.
    - **No new request appears in Network.**
 3. Paste *"Customers ask about permit costs before they sign a contract."* and click **Check**.
-   - Expected: it is kept as business. If your computer has no on-device model, the page asks *"Summarize in the cloud?"*: click **Not now**.
+   - Expected: it is kept as business. If your computer has no on-device model, the note keeps your original text and says the cloud
+     summary is open only to the judges (with the judges' token in Settings, it first asks *"Summarize in the cloud?"*).
    - You reach **Review the note**, with the line "Checked by simple rules on this computer". Still no request.
 4. Open https://filterbu.web.app/transactions.html and click **Use the example business** (one invented year of a fictional business, 414 rows),
    then **Continue** and **Check what stays on this computer**.
